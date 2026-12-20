@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>RepoMedic action bridge</title></head>
+<body><p>Bridge for cross-site agent calls. Manifest: <a href="../agent-manifest.json">agent-manifest.json</a></p>
+<script type="module">
+import { actions } from '../site-actions.js';
+window.addEventListener('message', async (e) => {
+  const { id, action, input } = e.data || {};
+  if (!actions[action]) return;
+  try { const result = await actions[action](input); e.source.postMessage({ id, ok: true, result }, e.origin); }
+  catch (err) { e.source.postMessage({ id, ok: false, error: String(err) }, e.origin); }
+});
+</script></body></html>

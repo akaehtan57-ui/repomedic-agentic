@@ -1,0 +1,47 @@
+{
+  "brand": "RepoMedic",
+  "networks": [
+    {
+      "name": "repomedic",
+      "front_man": "repomedic_triage",
+      "hocon": "./repomedic.network.json",
+      "description": "RepoMedic: paste a GitHub repo, four specialist agents audit security, performance, tests and docs in parallel and merge a red/yellow/green triage report.",
+      "tags": [
+        "agentified-website",
+        "code-review"
+      ],
+      "sample_queries": [
+        "Audit https://github.com/sindresorhus/ky",
+        "Check owner/repo for security issues"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "fetch_repo_context"
+    ]
+  }
+}

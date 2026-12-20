@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RepoMedic — Code ER</title>
+<link rel="alternate" type="application/json" href="./agent-manifest.json" title="Agent manifest">
+<style>
+body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;background:#0b1220;color:#e5e7eb}
+input,button{padding:.6rem;border-radius:.5rem;border:1px solid #334155;background:#111827;color:#e5e7eb}
+button{background:#0f766e;cursor:pointer;border:0}
+.card{background:#111827;border:1px solid #1f2937;border-radius:.75rem;padding:1rem;margin:.5rem 0;white-space:pre-wrap}
+.RED{color:#fb7185}.YELLOW{color:#fbbf24}.GREEN{color:#34d399}details{margin:1rem 0}
+</style></head><body>
+<h1>🩺 RepoMedic — 90-second Code ER</h1>
+<p>Paste a GitHub repo. Four specialist agents (security, performance, tests, docs) audit it in parallel and merge a red/yellow/green triage report. This site is an Open Agentic Web site: see <a href="./agent-manifest.json" style="color:#5eead4">agent-manifest.json</a>.</p>
+<details><summary>Model settings (BYOK — your key stays in your browser)</summary>
+<p><label>Base URL <input id="baseUrl" size="40"></label>
+<label>API key <input id="apiKey" type="password" size="30"></label>
+<label>Model <input id="model" size="28"></label>
+<button id="save">Save</button></p></details>
+<p><input id="repo" size="55" placeholder="https://github.com/owner/repo">
+<button id="run">Run triage</button></p>
+<p id="status"></p><div id="cards"></div><div id="report"></div>
+<script type="module">
+import { loadNetwork, runTriage, getSettings, saveSettings } from './runtime/runtime.js';
+const $ = id => document.getElementById(id);
+const s = getSettings(); $('baseUrl').value=s.baseUrl; $('apiKey').value=s.apiKey; $('model').value=s.model;
+$('save').onclick=()=>{saveSettings({baseUrl:$('baseUrl').value,apiKey:$('apiKey').value,model:$('model').value});$('status').textContent='Settings saved locally.';};
+const { network } = await loadNetwork();
+$('run').onclick = async () => {
+  const settings = getSettings();
+  if (!settings.apiKey) { $('status').textContent='Add your API key in Model settings first (BYOK).'; return; }
+  $('cards').innerHTML=''; $('report').innerHTML='';
+  const cardEls={};
+  try {
+    const { repo, findings } = await runTriage(network, $('repo').value, settings, {
+      onStatus: t => $('status').textContent=t,
+      onContext: c => $('status').textContent=`${c.repo}: ${c.fileCount} files, sampled ${c.sampled.length}. Specialists running…`,
+      onAgentStart: n => { const d=document.createElement('div'); d.className='card'; d.innerHTML=`<b>${n}</b>\n`; $('cards').append(d); cardEls[n]=d; },
+      onAgentToken: (n,t) => cardEls[n].append(t),
+    });
+    $('status').textContent=`Triage complete for ${repo}.`;
+    $('report').innerHTML='<h2>Triage report</h2>'+findings.map(f=>`<div class="card ${f.level}">${f.line} <small>(${f.agent})</small></div>`).join('');
+  } catch(e){ $('status').textContent='Error: '+e.message; }
+};
+</script></body></html>

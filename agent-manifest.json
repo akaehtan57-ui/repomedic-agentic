@@ -21,11 +21,15 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://ahmed-za55.github.io",
+    "https://agent-atlas-phi.vercel.app",
+    "https://cocvn157.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls no partner sites."
+    "note": "Calls only the partner sites in allowed_peers (AgentGuard, Agent Atlas, NandaSeal), each only after the visitor agrees on a consent card. Only the public repository URL the visitor entered is shared; the visitor's API key never leaves their browser. 经你同意，RepoMedic 会请合作 agent 协助本次审计；只分享你输入的公开仓库链接，你的 API key 不会离开你的浏览器。"
   },
   "theme": {
     "primary": "#0f766e"
